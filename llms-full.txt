@@ -1,0 +1,36 @@
+# To-Do
+
+> A Kanban board in the browser, with task groups and a workflow view that links tasks together. Full-stack: a vanilla JavaScript front end, and a Node.js, Express and MongoDB back end. It needs an account.
+
+- Open it: https://www.mosambiswas.com/To-Do/
+- Source: https://github.com/BiswasMosam/To-Do
+- Licence: MIT
+
+Made by [Mosam Biswas](https://www.mosambiswas.com/), a software engineer in Navi Mumbai, India.
+
+## What it does
+
+- Board view: three columns, Not started, In progress and Done. Tasks are dragged between them.
+- Groups: tasks can be sorted into named groups.
+- Each task can carry an emoji.
+- Workflow view: a canvas where tasks are placed freely and connected to each other.
+- A task left in Done is deleted after seven days.
+- A short tutorial walks through the board, and can be started again at any time.
+
+## Accounts
+
+The board asks for an account before it opens: a username and password, or Google sign-in. Tasks are saved to that account, so they are the same on every device.
+
+## Stack
+
+- Front end: HTML, CSS and vanilla JavaScript, on GitHub Pages
+- Back end: Node.js, Express, MongoDB with Mongoose, JWT, on Render
+
+## API
+
+- `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/google`
+- `GET /api/auth/me`
+- `GET` and `POST /api/tasks`, `PUT` and `DELETE /api/tasks/:id`
+- `GET` and `POST /api/workflow`
+
+Everything except register, login and Google sign-in needs a token.
