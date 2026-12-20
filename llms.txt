@@ -1,14 +1,15 @@
 # To-Do
 
-> A Kanban board in the browser, with task groups and a workflow view that links tasks together. Full-stack: a vanilla JavaScript front end, and a Node.js, Express and MongoDB back end. It needs an account.
+> A Kanban board in the browser, with task groups and a workflow view that links tasks together. Full-stack: a vanilla JavaScript front end, and a Node.js, Express and MongoDB back end. It opens without an account.
 
+- Account: optional. Without one, tasks are saved in the browser. With one, they follow you to other devices
 - Sign in: username and password, or Google
 - Cost: free, MIT licence
 - Everything in one file: https://www.mosambiswas.com/To-Do/llms-full.txt
 
 ## Use it
 
-- [To-Do](https://www.mosambiswas.com/To-Do/): the board. Visitors who are not signed in are sent to the sign-in page
+- [To-Do](https://www.mosambiswas.com/To-Do/): the board, ready to use without signing in
 
 ## Source
 

@@ -1499,24 +1499,25 @@ button {
         font-size: 0.85rem;
     }
 
+    /* Button only: the whole card covered the view buttons beside it */
     .signin-prompt {
-        padding: 8px 12px;
+        padding: 0;
         margin-top: 0;
+        background: transparent;
+        border: none;
     }
 
-    .signin-icon {
-        font-size: 1.6rem;
-        margin-bottom: 5px;
-    }
-
+    .signin-icon,
     .signin-prompt p {
-        font-size: 0.78rem;
-        margin-bottom: 8px;
+        display: none;
     }
 
     .signin-btn {
-        padding: 8px;
-        font-size: 0.78rem;
+        min-height: 40px;
+        padding: 8px 12px;
+        font-size: 0.72rem;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
     }
 
     /* Main content adjustments */
@@ -1741,6 +1742,19 @@ button {
 
     .workflow-task:active {
         box-shadow: 0 8px 20px rgba(216, 255, 62, 0.2);
+    }
+}
+
+/* The narrowest phones: names only, so all four buttons fit in the bar */
+@media screen and (max-width: 385px) {
+    .board-icon,
+    .workflow-icon {
+        display: none;
+    }
+
+    .view-option {
+        padding: 8px 4px;
+        font-size: 0.7rem;
     }
 }
 

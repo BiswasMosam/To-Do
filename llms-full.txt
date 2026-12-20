@@ -1,6 +1,6 @@
 # To-Do
 
-> A Kanban board in the browser, with task groups and a workflow view that links tasks together. Full-stack: a vanilla JavaScript front end, and a Node.js, Express and MongoDB back end. It needs an account.
+> A Kanban board in the browser, with task groups and a workflow view that links tasks together. Full-stack: a vanilla JavaScript front end, and a Node.js, Express and MongoDB back end. It opens without an account.
 
 - Open it: https://www.mosambiswas.com/To-Do/
 - Source: https://github.com/BiswasMosam/To-Do
@@ -14,12 +14,14 @@ Made by [Mosam Biswas](https://www.mosambiswas.com/), a software engineer in Nav
 - Groups: tasks can be sorted into named groups.
 - Each task can carry an emoji.
 - Workflow view: a canvas where tasks are placed freely and connected to each other.
-- A task left in Done is deleted after seven days.
+- For signed-in boards, a task left in Done is deleted after seven days. A board kept in the browser deletes nothing by itself.
 - A short tutorial walks through the board, and can be started again at any time.
 
-## Accounts
+## With and without an account
 
-The board asks for an account before it opens: a username and password, or Google sign-in. Tasks are saved to that account, so they are the same on every device.
+- Without one: the board opens straight away and tasks are saved in that browser, on that device. Clearing the browser's data clears them.
+- With one: a username and password, or Google sign-in. Tasks are saved to the account, so they are the same on every device.
+- Signing in with tasks already on the browser's board: To-Do offers to add them to the account.
 
 ## Stack
 

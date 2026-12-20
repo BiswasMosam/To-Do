@@ -29,7 +29,7 @@ class TodoApp {
 
         this.initializeElements();
         this.ensureUserLoaded();
-        this.loadTasks();
+        this.loadTasks().then(() => this.importDeviceBoard());
     }
 
     // Initialize DOM elements
@@ -134,6 +134,8 @@ class TodoApp {
                 return;
             }
 
+            this.boardLoaded = tasksRes.ok && workflowRes.ok;
+
             if (tasksRes.ok) {
                 this.tasks = await tasksRes.json();
                 this.extractGroups();
@@ -153,6 +155,67 @@ class TodoApp {
             console.error('Error loading data:', err);
             alert('Failed to load data. Check backend connection.');
         }
+    }
+
+    // Tasks made before signing in live in this browser (app-offline.js). Offer
+    // to move them into the account. Each one leaves the browser only once the
+    // server has it, so a failure loses nothing and a retry adds nothing twice.
+    async importDeviceBoard() {
+        const read = (key) => {
+            try {
+                const value = JSON.parse(localStorage.getItem(key));
+                return Array.isArray(value) ? value : [];
+            } catch {
+                return [];
+            }
+        };
+        const post = async (path, body) => {
+            const res = await fetch(`${API_URL}${path}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${this.token}`
+                },
+                body: JSON.stringify(body)
+            });
+            if (!res.ok) throw new Error(`${path} answered ${res.status}`);
+        };
+
+        let tasks = read('kanban-tasks');
+        const flow = read('workflowTasks');
+        const count = tasks.length + flow.length;
+        // Without the account's own board in hand, saving the workflow would replace it
+        if (!this.boardLoaded || !count || localStorage.getItem('deviceBoardKept')) return;
+
+        if (!confirm(`Add the ${count} ${count === 1 ? 'task' : 'tasks'} saved in this browser to your account?`)) {
+            localStorage.setItem('deviceBoardKept', 'true');
+            return;
+        }
+
+        try {
+            while (tasks.length) {
+                const { text, emoji, status, group } = tasks[0];
+                await post('/tasks', { text, emoji, status, group });
+                tasks = tasks.slice(1);
+                localStorage.setItem('kanban-tasks', JSON.stringify(tasks));
+            }
+            localStorage.removeItem('kanban-tasks');
+            localStorage.removeItem('kanban-groups');
+
+            if (flow.length) {
+                const have = new Set(this.workflowTasks.map(t => t.id));
+                await post('/workflow', {
+                    tasks: this.workflowTasks.concat(flow.filter(t => !have.has(t.id))),
+                    connections: this.connections.concat(read('workflowConnections'))
+                });
+                localStorage.removeItem('workflowTasks');
+                localStorage.removeItem('workflowConnections');
+            }
+        } catch (err) {
+            console.error('Error moving tasks into the account:', err);
+            alert('Some tasks could not be added. They are still saved in this browser.');
+        }
+        await this.loadTasks();
     }
 
     // Save workflow to storage
@@ -486,8 +549,8 @@ class TodoApp {
             });
 
             container.innerHTML = html;
-            container.addEventListener('dragover', (e) => this.dragOver(e));
-            container.addEventListener('drop', (e) => this.drop(e, status));
+            container.ondragover = (e) => this.dragOver(e);
+            container.ondrop = (e) => this.drop(e, status);
         });
 
         this.updateCounts();

@@ -1,4 +1,6 @@
-// Kanban Board To-Do Application
+// The board for someone who is not signed in. Everything is kept in this
+// browser's localStorage. index.html loads this file when there is no token
+// and app-backend.js when there is one.
 class TodoApp {
     constructor() {
         this.tasks = [];
@@ -296,8 +298,8 @@ class TodoApp {
                 <span class="task-emoji">${this.escapeHtml(task.emoji)}</span>
                 <span class="task-text">${this.escapeHtml(task.text)}</span>
                 <div class="task-actions">
-                    <button class="action-btn move-${otherStatuses[0]}" onclick="app.moveTask(${task.id}, '${otherStatuses[0]}')", title="Move to ${otherStatuses[0].replace('-', ' ')}"></button>
-                    <button class="action-btn move-${otherStatuses[1]}" onclick="app.moveTask(${task.id}, '${otherStatuses[1]}')", title="Move to ${otherStatuses[1].replace('-', ' ')}"></button>
+                    <button class="action-btn move-${otherStatuses[0]}" onclick="app.moveTask(${task.id}, '${otherStatuses[0]}')" title="Move to ${otherStatuses[0].replace('-', ' ')}"></button>
+                    <button class="action-btn move-${otherStatuses[1]}" onclick="app.moveTask(${task.id}, '${otherStatuses[1]}')" title="Move to ${otherStatuses[1].replace('-', ' ')}"></button>
                     <button class="action-btn delete-btn" onclick="app.deleteTask(${task.id})" title="Delete"></button>
                 </div>
             </div>
@@ -342,7 +344,7 @@ class TodoApp {
                             <div class="task-group">
                                 <div class="group-header">
                                     <span class="group-name">${this.escapeHtml(groupName)}</span>
-                                    <button class="group-delete-btn" onclick="app.deleteGroup('${groupName.replace(/'/g, "\\'")}');" title="Delete group"></button>
+                                    <button class="group-delete-btn" data-group="${this.escapeAttr(groupName)}" onclick="app.deleteGroup(this.dataset.group)" title="Delete group"></button>
                                 </div>
                                 <div class="group-tasks">
                                     ${groupTasks.map(task => this.renderCard(task)).join('')}
@@ -353,9 +355,9 @@ class TodoApp {
                 });
                 
                 container.innerHTML = html;
-                // Add drag over listener to container
-                container.addEventListener('dragover', (e) => this.dragOver(e));
-                container.addEventListener('drop', (e) => this.drop(e, status));
+                // Set, not added: render runs after every change, and listeners would pile up
+                container.ondragover = (e) => this.dragOver(e);
+                container.ondrop = (e) => this.drop(e, status);
             }
         });
 
@@ -380,18 +382,23 @@ class TodoApp {
         return div.innerHTML;
     }
 
+    // The same, for text that goes inside a quoted attribute
+    escapeAttr(text) {
+        return this.escapeHtml(text).replace(/"/g, '&quot;');
+    }
+
     // Save tasks to localStorage
     saveToStorage() {
         localStorage.setItem('kanban-tasks', JSON.stringify(this.tasks));
         localStorage.setItem('kanban-groups', JSON.stringify(this.groups));
+        // Something new is here, so signing in may offer to bring it along again
+        localStorage.removeItem('deviceBoardKept');
     }
 
     // Load tasks from localStorage
     loadFromStorage() {
-        const stored = localStorage.getItem('kanban-tasks');
-        const storedGroups = localStorage.getItem('kanban-groups');
-        this.tasks = stored ? JSON.parse(stored) : [];
-        this.groups = storedGroups ? JSON.parse(storedGroups) : [];
+        this.tasks = this.safeParseJson(localStorage.getItem('kanban-tasks')) || [];
+        this.groups = this.safeParseJson(localStorage.getItem('kanban-groups')) || [];
     }
 
     // Drag start handler
@@ -427,8 +434,9 @@ class TodoApp {
 
 // Initialize the app when DOM is ready
 let app;
-document.addEventListener('DOMContentLoaded', () => {
+function bootstrapTodoApp() {
     app = new TodoApp();
+    window.app = app; // the tutorial looks for it here
     
     // Close modal on escape key
     document.addEventListener('keydown', (e) => {
@@ -488,7 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('cancelGroupModalBtn')?.addEventListener('click', () => {
         app.closeGroupModal();
     });
-});
+}
 
 // Logout helper for the sidebar profile UI
 function logout() {
@@ -712,11 +720,11 @@ TodoApp.prototype.renderWorkflowCanvas = function() {
             </div>
             <div class="workflow-task-header">
                 <div class="workflow-task-title">
-                    ${task.emoji ? `<span class="workflow-task-emoji">${task.emoji}</span>` : ''}
-                    <span>${task.title}</span>
+                    ${task.emoji ? `<span class="workflow-task-emoji">${this.escapeHtml(task.emoji)}</span>` : ''}
+                    <span>${this.escapeHtml(task.title)}</span>
                 </div>
             </div>
-            ${task.description ? `<div class="workflow-task-description">${task.description}</div>` : ''}
+            ${task.description ? `<div class="workflow-task-description">${this.escapeHtml(task.description)}</div>` : ''}
             <div class="workflow-task-connection-point left" data-direction="left"></div>
             <div class="workflow-task-connection-point right" data-direction="right"></div>
             <div class="workflow-task-connection-point top" data-direction="top"></div>
@@ -855,9 +863,17 @@ TodoApp.prototype.saveToStorage = function() {
 const originalLoadFromStorage = TodoApp.prototype.loadFromStorage;
 TodoApp.prototype.loadFromStorage = function() {
     originalLoadFromStorage.call(this);
-    this.workflowTasks = JSON.parse(localStorage.getItem('workflowTasks') || '[]');
-    this.connections = JSON.parse(localStorage.getItem('workflowConnections') || '[]');
+    this.workflowTasks = this.safeParseJson(localStorage.getItem('workflowTasks')) || [];
+    this.connections = this.safeParseJson(localStorage.getItem('workflowConnections')) || [];
 };
+
+// index.html adds this file after the page has loaded, so DOMContentLoaded may
+// already have passed. It waits for the code below to be defined either way.
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrapTodoApp);
+} else {
+    bootstrapTodoApp();
+}
 
 /*
 

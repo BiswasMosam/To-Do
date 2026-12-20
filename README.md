@@ -1,13 +1,13 @@
-# Live demo → https://mosambiswas.com/To-Do/
+# Live demo → https://www.mosambiswas.com/To-Do/
 
-# To‑Do — Kanban Board (Offline + Account)
+# To‑Do: Kanban board, no account needed
 
 Welcome! This repo is where I’m building and polishing a Trello‑style Kanban To‑Do app while practicing real-world frontend + backend patterns.
 
 It includes two ways to use the app:
 
-- **Offline mode**: fast, zero-login board that saves to `localStorage`
-- **Account mode**: login + Google Sign‑In, backed by an API and MongoDB so your tasks persist across devices
+- **Without an account**: the board opens straight away and saves to `localStorage` in your browser
+- **With an account**: login + Google Sign‑In, backed by an API and MongoDB so your tasks persist across devices. Signing in offers to bring the tasks in your browser along
 
 Also available:
 
@@ -17,10 +17,10 @@ Also available:
 ## What you can do
 
 - Manage tasks across a Kanban workflow: **Not Started → In Progress → Done**
-- Auto-clean completed tasks: items in **Done** are automatically deleted after 7 days
+- Auto-clean completed tasks: on a signed-in board, items in **Done** are deleted after 7 days
 - Drag & drop tasks between columns
 - Create task groups (with emoji support)
-- Use it offline (no backend needed)
+- Use it without signing in (no backend needed)
 - Sign in and sync tasks to the cloud (MongoDB)
 
 ## Design
@@ -42,7 +42,7 @@ The UI follows an editorial dark design system:
 - Vanilla JavaScript
 - Google Fonts (Space Grotesk, Inter)
 - Browser Drag & Drop API
-- `localStorage` for offline persistence
+- `localStorage` for the board without an account
 
 **Backend**
 
@@ -60,15 +60,15 @@ The UI follows an editorial dark design system:
 
 **Frontend**
 
-- `index.html` + `app.js` — offline board (localStorage)
-- `login.html` — login/register + Google Sign‑In
-- `board.html` + `app-backend.js` — authenticated board (API + MongoDB)
-- `config.js` — API base URL (dev vs prod)
+- `index.html` + `app-offline.js`: the board without an account (localStorage). Signed in, the same page loads `app-backend.js`
+- `login.html`: login/register + Google Sign‑In
+- `board.html` + `app-backend.js`: authenticated board (API + MongoDB)
+- `config.js`: API base URL (dev vs prod)
 
 **Backend**
 
-- `backend/server.js` — Express API
-- `backend/routes/*` — auth + tasks/workflow endpoints
+- `backend/server.js`: Express API
+- `backend/routes/*`: auth + tasks/workflow endpoints
 
 ## Run it locally
 
@@ -105,7 +105,7 @@ From the project root (this folder):
 python -m http.server 8000
 ```
 
-- Offline board: `http://localhost:8000/index.html`
+- Board without an account: `http://localhost:8000/index.html`
 - Login + backend board: `http://localhost:8000/login.html`
 
 ## Configuration
